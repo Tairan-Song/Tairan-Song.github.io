@@ -167,6 +167,17 @@
       border: 1px solid var(--border);
       line-height: 1.5;
     }
+    .news-photo-preview {
+      position: fixed;
+      z-index: 2;
+      width: min(18rem, 90vw, 55vh);
+      height: auto;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--paper);
+      box-shadow: 0 3px 12px #0003;
+    }
     .entry { padding: 7px 0; }
     .entry + .entry { border-top: 1px solid color-mix(in srgb, var(--entry-rule) 65%, transparent); }
     .entry h3 { margin: 0 0 2px; font-size: 1em; font-weight: 700; line-height: 1.45; }
@@ -304,7 +315,7 @@
     <section aria-labelledby="news">
       <h2 id="news">News</h2>
       <ul class="entries news-list" aria-labelledby="news" tabindex="0">
-        <li>Attending <a href="figures/rsna-2026-poster.jpg" target="_blank" rel="noopener noreferrer">112th Scientific Assembly and Annual Meeting (RSNA 2026)</a>, Chicago, Illinois, <time datetime="2026-12">Dec. 2026</time></li>
+        <li>Attending <a id="rsna-photo-link" href="figures/rsna-2026-poster.jpg" target="_blank" rel="noopener noreferrer">112th Scientific Assembly and Annual Meeting (RSNA 2026)<img class="news-photo-preview" alt="" width="2959" height="2222" hidden></a>, Chicago, Illinois, <time datetime="2026-12">Dec. 2026</time></li>
         <li>Passed my Ph.D. comprehensive exam, <time datetime="2026-11">Nov. 2026</time></li>
         <li>One oral abstract was accepted by SPIE Medical Imaging 2027, <time datetime="2026-10">Oct. 2026</time></li>
         <li>One poster abstract was accepted by RSNA 2026, <time datetime="2026-07">Jul. 2026</time></li>
@@ -421,6 +432,61 @@
     </div>
     <p class="footer-meta">&copy; 2026 Tairan Song &nbsp;|&nbsp; Last updated: <time datetime="2026-11">November 2026</time></p>
   </footer>
+  <script>
+    (() => {
+      const link = document.getElementById('rsna-photo-link');
+      const preview = link.querySelector('img');
+      let hideTimer;
+
+      function positionPreview(x, y) {
+        const gap = 10;
+        const { width, height } = preview.getBoundingClientRect();
+        const viewport = document.documentElement;
+        const left = x + gap + width <= viewport.clientWidth ? x + gap : x - gap - width;
+        const top = y + gap + height <= viewport.clientHeight ? y + gap : y - gap - height;
+        preview.style.left = Math.max(0, left) + 'px';
+        preview.style.top = Math.max(0, top) + 'px';
+      }
+
+      function showPreview(x, y) {
+        clearTimeout(hideTimer);
+        if (!preview.hasAttribute('src')) preview.src = link.href;
+        preview.hidden = false;
+        positionPreview(x, y);
+      }
+
+      function hidePreview() {
+        clearTimeout(hideTimer);
+        preview.hidden = true;
+      }
+
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse') return;
+        clearTimeout(hideTimer);
+        if (preview.hidden) showPreview(event.clientX, event.clientY);
+      });
+      link.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse' && event.target === link && !preview.hidden) {
+          positionPreview(event.clientX, event.clientY);
+        }
+      });
+      link.addEventListener('pointerleave', () => {
+        hideTimer = setTimeout(hidePreview, 220);
+      });
+      link.addEventListener('focus', () => {
+        if (link.matches(':focus-visible')) {
+          const anchor = link.getBoundingClientRect();
+          showPreview(anchor.left, anchor.bottom);
+        }
+      });
+      link.addEventListener('blur', hidePreview);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hidePreview();
+      });
+      document.addEventListener('scroll', hidePreview, true);
+      window.addEventListener('resize', hidePreview);
+    })();
+  </script>
   <script>
     (() => {
       const root = document.documentElement;
