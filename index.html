@@ -278,7 +278,25 @@
       dataLayer.push(arguments);
     }
     gtag('js', new Date());
-    gtag('config', 'G-MLJ0B05BGT');
+    function getAnalyticsBrowserRole() {
+      const key = 'tairan-analytics-owner';
+      const url = new URL(window.location.href);
+      const mode = url.searchParams.get('stats');
+      if (mode === 'owner' || mode === 'reset') {
+        try {
+          if (mode === 'owner') localStorage.setItem(key, '1');
+          else localStorage.removeItem(key);
+        } catch {}
+        url.searchParams.delete('stats');
+        history.replaceState(history.state, '', url);
+        return mode === 'owner' ? 'owner' : 'unmarked';
+      }
+      try {
+        if (localStorage.getItem(key) === '1') return 'owner';
+      } catch {}
+      return 'unmarked';
+    }
+    gtag('config', 'G-MLJ0B05BGT', { browser_role: getAnalyticsBrowserRole() });
   </script>
 </head>
 <body>
